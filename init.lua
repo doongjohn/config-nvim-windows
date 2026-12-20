@@ -150,7 +150,7 @@ require("lazy").setup({
 		lazy = true,
 	},
 	install = {
-		colorscheme = { "kanagawa" },
+		colorscheme = { "rose-pine" },
 	},
 	performance = {
 		rtp = {
@@ -171,4 +171,4 @@ require("lazy").setup({
 
 -- colorscheme
 vim.o.background = "dark"
-vim.cmd("colorscheme kanagawa")
+vim.cmd("colorscheme rose-pine")

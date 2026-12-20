@@ -1,7 +1,7 @@
 local M = {}
 
 local term_opts = {
-	shell = "nu",
+	shell = { "nu" },
 	term_hl = "Normal",
 	height = 0.8,
 	width = 0.8,
@@ -52,14 +52,14 @@ local term_winview = {}
 local cur_term_tag = nil
 local last_term_tag = 1
 
+vim.api.nvim_create_augroup("multiterm", {})
+
 vim.api.nvim_create_autocmd({ "VimEnter", "ColorScheme" }, {
-	group = "config",
+	group = "multiterm",
 	callback = function()
 		vim.api.nvim_set_hl(0, "MultitermBackdrop", { bg = "#000000" })
 	end,
 })
-
-vim.api.nvim_create_augroup("multiterm", {})
 
 vim.api.nvim_create_autocmd("WinLeave", {
 	group = "multiterm",
@@ -185,8 +185,9 @@ M.show_term = function(tag, cmd)
 	local row = opts.row(opts)
 	local col = opts.col(opts)
 
-	cmd = cmd or ""
-	cmd = cmd ~= "" and cmd or opts.shell
+	if cmd == nil or vim.tbl_isempty(cmd) or cmd == "" then
+		cmd = opts.shell
+	end
 
 	local start_term = false
 	if not term_bufs[tag] or not vim.api.nvim_buf_is_valid(term_bufs[tag]) then
@@ -205,19 +206,17 @@ M.show_term = function(tag, cmd)
 		border = { "", "", "", " ", "", "", "", " " },
 	}
 
+	-- create window
 	term_wins[tag] = vim.api.nvim_open_win(term_bufs[tag], true, win_opts)
 	vim.api.nvim_win_set_var(term_wins[tag], "multiterm_tag", tag)
 
-	local opts_win = { scope = "local", win = term_wins[tag] }
-
-	local hl = "NormalFloat:" .. opts.term_hl .. ",FloatBorder:" .. opts.term_hl
-	vim.api.nvim_set_option_value("winhighlight", hl, opts_win)
-
+	-- open terminal
 	if start_term then
 		vim.fn.jobstart(cmd, {
 			term = true,
 			on_exit = function()
 				if term_bufs[tag] and vim.api.nvim_buf_is_valid(term_bufs[tag]) then
+					-- update last_term_tag
 					if cur_term_tag == tag then
 						if not M.next_term() and not M.prev_term() then
 							M.hide_bg()
@@ -225,15 +224,18 @@ M.show_term = function(tag, cmd)
 						end
 					end
 
+					-- destroy buffer
 					local close_buf = term_bufs[tag]
 					vim.defer_fn(function()
 						vim.api.nvim_buf_delete(close_buf, { force = true })
 					end, 10)
 					term_bufs[tag] = nil
 
+					-- destroy window
 					pcall(vim.api.nvim_win_close, term_wins[tag], true)
 					term_wins[tag] = nil
 
+					-- reset states
 					term_last_mode[tag] = "i"
 					term_winview[tag] = nil
 				end
@@ -242,10 +244,17 @@ M.show_term = function(tag, cmd)
 		term_last_mode[tag] = "i"
 	end
 
+	-- set window options
+	local opts_win = { scope = "local", win = term_wins[tag] }
+	local hl = "NormalFloat:" .. opts.term_hl .. ",FloatBorder:" .. opts.term_hl
+	vim.api.nvim_set_option_value("winhighlight", hl, opts_win)
+
+	-- set mode
 	if term_last_mode[tag] == "i" then
 		vim.cmd("startinsert")
 	end
 
+	-- restore view
 	if term_winview[tag] then
 		vim.fn.winrestview(term_winview[tag])
 	end

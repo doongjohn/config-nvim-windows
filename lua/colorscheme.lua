@@ -2,6 +2,7 @@
 vim.api.nvim_create_autocmd({ "VimEnter", "ColorScheme" }, {
 	group = "config",
 	callback = function()
+		vim.api.nvim_set_hl(0, "@namespace", { link = "LineNr" })
 		vim.api.nvim_set_hl(0, "@lsp.type.variable", { link = "@variable" })
 		vim.api.nvim_set_hl(0, "@lsp.typemod.function.readonly", { link = "@function" })
 		vim.api.nvim_set_hl(0, "@lsp.typemod.method.readonly", { link = "@function.method" })
