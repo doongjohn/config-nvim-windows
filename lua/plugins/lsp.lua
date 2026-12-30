@@ -11,22 +11,26 @@ return {
 			bundle_path = "~/apps/powershell_es",
 		})
 
-		vim.lsp.config("lua_ls", {
+		vim.lsp.config("emmylua_ls", {
+			on_init = function(client)
+				-- If the workspace has its own emmylua_ls/lua_ls config file, defer to it.
+				if client.workspace_folders then
+					local path = client.workspace_folders[1].name
+					if
+						path ~= vim.fn.stdpath("config")
+						and (vim.uv.fs_stat(path .. "/.emmyrc.json") or vim.uv.fs_stat(path .. "/.luarc.json"))
+					then
+						client.config.settings = {}
+					end
+				end
+			end,
 			settings = {
-				Lua = {
-					telemetry = {
-						enable = false,
-					},
-					runtime = {
-						version = "LuaJIT",
-					},
-					workspace = {
-						checkThirdParty = false,
-						library = {
-							vim.env.VIMRUNTIME,
-							"${3rd}/luv/library",
-						},
-					},
+				emmylua = {
+					runtime = { version = "LuaJIT" },
+					diagnostics = { globals = { "vim" } },
+					-- workspace = {
+					-- 	library = vim.api.nvim_get_runtime_file("", true),
+					-- },
 				},
 			},
 		})
@@ -112,7 +116,7 @@ return {
 		vim.lsp.enable({
 			"powershell_es",
 			"nushell",
-			"lua_ls",
+			"emmylua_ls",
 			"pyrefly",
 			"gdscript",
 

@@ -91,11 +91,11 @@ vim.g.maplocalleader = ","
 -- config augroup
 vim.api.nvim_create_augroup("config", { clear = true })
 
--- highlight yanked text
-vim.api.nvim_create_autocmd("TextYankPost", {
+-- highlight yanked/put text
+vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
 	group = "config",
 	callback = function()
-		vim.hl.on_yank({ higroup = "DiffText" })
+		vim.hl.hl_op({ higroup = "DiffText" })
 	end,
 })
 

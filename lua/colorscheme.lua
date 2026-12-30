@@ -9,6 +9,7 @@ vim.api.nvim_create_autocmd({ "VimEnter", "ColorScheme" }, {
 
 		-- zig
 		vim.api.nvim_set_hl(0, "@keyword.exception.zig", { link = "@keyword" })
+		vim.api.nvim_set_hl(0, "@lsp.type.property.zig", { link = "@variable" })
 		vim.api.nvim_set_hl(0, "@lsp.type.builtin.zig", { link = "@type.builtin" })
 		vim.api.nvim_set_hl(0, "@lsp.type.keywordLiteral.zig", { link = "@keyword" })
 		vim.api.nvim_set_hl(0, "@lsp.type.errorTag.zig", { link = "@type" })
